@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pet Try-On — AI Virtual Try-On for Pet Stores</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sand: #e8dcc8;
+      --sand-light: #f2ece0;
+      --sand-dark: #d4c8b0;
+      --charcoal: #3a3530;
+      --charcoal-mid: #4d4740;
+      --charcoal-light: #6b635a;
+      --gold: #c4a862;
+      --gold-light: #d4bc82;
+      --gold-dark: #a8904e;
+      --cream: #faf6ef;
+      --border: rgba(58,53,48,0.12);
+      --shadow: rgba(58,53,48,0.08);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Jost', sans-serif;
+      background: var(--cream);
+      color: var(--charcoal);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 56px;
+      background: rgba(250,246,239,0.96);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-brand {
+      display: flex; align-items: center; gap: 12px;
+      text-decoration: none;
+    }
+
+    .nav-logo-wrap {
+      overflow: hidden;
+      width: 40px; height: 40px;
+      background: var(--charcoal);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+
+    .nav-logo-paw {
+      font-size: 20px;
+    }
+
+    .nav-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px; font-weight: 700;
+      color: var(--charcoal);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-right { display: flex; align-items: center; gap: 32px; }
+
+    .nav-link {
+      font-size: 13px; font-weight: 400;
+      color: var(--charcoal-light); text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: color 0.2s;
+    }
+    .nav-link:hover { color: var(--charcoal); }
+
+    .nav-install {
+      padding: 10px 28px;
+      background: var(--charcoal);
+      color: var(--cream);
+      border-radius: 4px; font-size: 13px; font-weight: 500;
+      text-decoration: none; letter-spacing: 0.05em;
+      transition: background 0.2s;
+      font-family: 'Jost', sans-serif;
+      border: 1px solid var(--charcoal);
+    }
+    .nav-install:hover { background: var(--charcoal-mid); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding-top: 80px;
+      position: relative;
+      overflow: hidden;
+      background: var(--sand-light);
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 70% at 10% 50%, rgba(196,168,98,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 50% at 90% 20%, rgba(58,53,48,0.04) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* Subtle texture overlay */
+    .hero::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%233a3530' fill-opacity='0.02'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    .hero-left {
+      display: flex; flex-direction: column;
+      justify-content: center;
+      padding: 80px 64px;
+      position: relative; z-index: 1;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .eyebrow-line { width: 40px; height: 1px; background: var(--gold); }
+
+    .eyebrow-text {
+      font-size: 11px; font-weight: 500;
+      letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(52px, 5.5vw, 84px);
+      font-weight: 300; line-height: 1.02;
+      color: var(--charcoal);
+      margin-bottom: 32px;
+      letter-spacing: -0.01em;
+    }
+
+    .hero h1 .accent {
+      font-weight: 700; font-style: italic;
+      color: var(--gold-dark);
+    }
+
+    .hero-desc {
+      font-size: 16px; font-weight: 300;
+      color: var(--charcoal-light); line-height: 1.8;
+      max-width: 440px; margin-bottom: 48px;
+      letter-spacing: 0.01em;
+    }
+
+    .hero-cta-group {
+      display: flex; align-items: center; gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      padding: 16px 40px;
+      background: var(--charcoal);
+      color: var(--cream);
+      border-radius: 4px; font-size: 13px; font-weight: 500;
+      text-decoration: none; border: none; cursor: pointer;
+      transition: background 0.2s;
+      font-family: 'Jost', sans-serif;
+      display: inline-flex; align-items: center; gap: 12px;
+      letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .btn-primary:hover { background: var(--charcoal-mid); }
+
+    .btn-secondary {
+      font-size: 13px; font-weight: 400;
+      color: var(--charcoal); text-decoration: none;
+      display: inline-flex; align-items: center; gap: 10px;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      border-bottom: 1px solid var(--gold);
+      padding-bottom: 3px;
+      transition: color 0.2s;
+    }
+    .btn-secondary:hover { color: var(--gold-dark); }
+
+    .hero-stats {
+      display: flex; gap: 48px;
+      margin-top: 64px; padding-top: 48px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 40px; font-weight: 600;
+      color: var(--charcoal); line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .stat-label {
+      font-size: 11px; font-weight: 400;
+      color: var(--charcoal-light);
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+
+    /* HERO RIGHT */
+    .hero-right {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--sand);
+      overflow: hidden;
+    }
+
+    .hero-right::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%233a3530' fill-opacity='0.04'%3E%3Ccircle cx='20' cy='20' r='1.5'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .before-after {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 440px;
+      padding: 56px 48px;
+    }
+
+    .ba-label {
+      font-size: 10px; font-weight: 500;
+      letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 20px;
+      display: flex; align-items: center; gap: 12px;
+    }
+
+    .ba-label::before { content: ''; width: 24px; height: 1px; background: var(--gold); }
+
+    .ba-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .ba-card {
+      background: var(--cream);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(58,53,48,0.12);
+      position: relative;
+      border: 1px solid rgba(58,53,48,0.08);
+    }
+
+    .ba-card-img {
+      width: 100%; aspect-ratio: 3/4;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 60px;
+    }
+
+    .ba-card-img.before-bg { background: linear-gradient(135deg, #e0d4be 0%, #ccc0a8 100%); }
+    .ba-card-img.after-bg { background: linear-gradient(135deg, #d4e0d4 0%, #b8ccb8 100%); }
+
+    .ba-tag {
+      padding: 10px 14px;
+      font-size: 10px; font-weight: 500;
+      color: var(--charcoal);
+      display: flex; align-items: center; gap: 8px;
+      border-top: 1px solid var(--border);
+      letter-spacing: 0.08em; text-transform: uppercase;
+    }
+
+    .ba-tag-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+    .ba-wrapper { position: relative; margin-bottom: 20px; }
+
+    .arrow-divider {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 36px; height: 36px;
+      background: var(--gold);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 14px; z-index: 10;
+      box-shadow: 0 4px 16px rgba(196,168,98,0.4);
+    }
+
+    .widget-preview {
+      background: var(--cream);
+      border-radius: 8px; padding: 20px;
+      box-shadow: 0 4px 20px rgba(58,53,48,0.1);
+      border: 1px solid rgba(58,53,48,0.08);
+    }
+
+    .widget-preview-label {
+      font-size: 9px; font-weight: 500;
+      letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .widget-preview-label::before { content: '✦'; }
+
+    .widget-preview-row { display: flex; gap: 10px; align-items: center; }
+
+    .widget-upload-zone {
+      flex: 1; height: 36px;
+      background: var(--sand-light);
+      border-radius: 4px;
+      border: 1px dashed rgba(58,53,48,0.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; color: var(--charcoal-light);
+      letter-spacing: 0.05em;
+    }
+
+    .widget-gen-btn {
+      padding: 10px 18px;
+      background: var(--charcoal); border-radius: 4px;
+      font-size: 11px; color: var(--cream);
+      font-weight: 500; white-space: nowrap;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── PROOF BAR ── */
+    .proof-bar {
+      background: var(--charcoal);
+      padding: 22px 56px;
+      display: flex; align-items: center; justify-content: center; gap: 48px;
+    }
+
+    .proof-text {
+      font-size: 10px; font-weight: 400;
+      color: rgba(250,246,239,0.35);
+      letter-spacing: 0.2em; text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .proof-divider { width: 1px; height: 16px; background: rgba(196,168,98,0.25); }
+
+    .proof-item {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17px; font-weight: 400;
+      color: rgba(250,246,239,0.6);
+      white-space: nowrap; font-style: italic;
+    }
+
+    .proof-gold { color: var(--gold-light); font-style: normal; font-size: 16px; }
+
+    /* ── SECTION ── */
+    .section { max-width: 1160px; margin: 0 auto; padding: 120px 40px; }
+    .section-header { margin-bottom: 72px; }
+
+    .section-eyebrow {
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow-line-s { width: 32px; height: 1px; background: var(--gold); }
+
+    .eyebrow-text-s {
+      font-size: 10px; font-weight: 500;
+      letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(36px, 4vw, 56px);
+      font-weight: 300; line-height: 1.1;
+      color: var(--charcoal); max-width: 600px;
+    }
+
+    .section-title em {
+      font-style: italic; font-weight: 600;
+      color: var(--gold-dark);
+    }
+
+    .section-sub {
+      font-size: 16px; font-weight: 300;
+      color: var(--charcoal-light); line-height: 1.8;
+      max-width: 480px; margin-top: 20px;
+      letter-spacing: 0.01em;
+    }
+
+    /* ── HOW IT WORKS ── */
+    .hiw-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 2px; background: var(--border);
+      border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+
+    .hiw-step {
+      background: var(--cream);
+      padding: 52px 40px; position: relative;
+      transition: background 0.3s;
+    }
+
+    .hiw-step:hover { background: var(--sand-light); }
+
+    .hiw-step-accent {
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+
+    .hiw-step:nth-child(1) .hiw-step-accent { background: var(--gold); }
+    .hiw-step:nth-child(2) .hiw-step-accent { background: var(--charcoal); }
+    .hiw-step:nth-child(3) .hiw-step-accent { background: var(--gold-dark); }
+
+    .hiw-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 80px; font-weight: 300;
+      line-height: 1; margin-bottom: 20px;
+      display: block; color: rgba(58,53,48,0.07);
+    }
+
+    .hiw-icon {
+      width: 52px; height: 52px;
+      background: var(--sand);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; margin-bottom: 24px;
+    }
+
+    .hiw-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px; font-weight: 600;
+      color: var(--charcoal); margin-bottom: 14px;
+    }
+
+    .hiw-desc {
+      font-size: 14px; font-weight: 300;
+      color: var(--charcoal-light); line-height: 1.8;
+      letter-spacing: 0.01em;
+    }
+
+    /* ── FEATURES ── */
+    .features-layout {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: start;
+    }
+
+    .features-list { display: flex; flex-direction: column; }
+
+    .feature-item {
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+      display: grid; grid-template-columns: 44px 1fr;
+      gap: 16px; align-items: start;
+    }
+
+    .feature-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 13px; font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+      padding-top: 3px;
+    }
+
+    .feature-title {
+      font-size: 15px; font-weight: 500;
+      color: var(--charcoal); margin-bottom: 8px;
+      letter-spacing: 0.02em;
+    }
+
+    .feature-desc {
+      font-size: 14px; font-weight: 300;
+      color: var(--charcoal-light); line-height: 1.75;
+    }
+
+    .features-visual {
+      position: sticky; top: 120px;
+      background: var(--sand);
+      border-radius: 8px; padding: 40px;
+      border: 1px solid var(--border);
+    }
+
+    .visual-label {
+      font-size: 10px; font-weight: 500;
+      letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 20px;
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .visual-label::before { content: '✦'; }
+
+    .visual-mock {
+      background: var(--cream); border-radius: 6px;
+      padding: 24px;
+      box-shadow: 0 8px 32px rgba(58,53,48,0.1);
+      border: 1px solid var(--border);
+    }
+
+    .mock-header {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .mock-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .mock-bar { height: 6px; border-radius: 3px; background: var(--sand); flex: 1; }
+
+    .mock-img {
+      width: 100%; aspect-ratio: 4/3;
+      background: var(--sand-light);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 52px; margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .mock-widget-label {
+      font-size: 9px; font-weight: 500;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 8px;
+    }
+
+    .mock-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px; font-weight: 600;
+      color: var(--charcoal); margin-bottom: 6px;
+    }
+
+    .mock-desc {
+      font-size: 12px; color: var(--charcoal-light);
+      margin-bottom: 14px; font-weight: 300;
+    }
+
+    .mock-upload {
+      border: 1px dashed rgba(58,53,48,0.25);
+      border-radius: 4px; padding: 14px;
+      text-align: center; font-size: 11px;
+      color: var(--charcoal-light); margin-bottom: 10px;
+      background: var(--sand-light);
+      letter-spacing: 0.05em;
+    }
+
+    .mock-btn {
+      width: 100%; padding: 12px;
+      background: var(--charcoal);
+      border-radius: 4px; font-size: 12px;
+      color: var(--cream); font-weight: 500;
+      text-align: center; letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ── PRICING ── */
+    .pricing-section {
+      background: var(--sand);
+      padding: 120px 40px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pricing-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 24px; max-width: 1160px; margin: 0 auto;
+    }
+
+    .pricing-card {
+      border-radius: 8px; padding: 40px 32px;
+      position: relative; transition: transform 0.3s, box-shadow 0.3s;
+      background: var(--cream);
+      border: 1px solid var(--border);
+    }
+
+    .pricing-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(58,53,48,0.1);
+    }
+
+    .pricing-card.featured {
+      background: var(--charcoal);
+      border-color: var(--charcoal);
+    }
+
+    .featured-badge {
+      position: absolute; top: -12px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--gold);
+      color: var(--cream); font-size: 10px; font-weight: 600;
+      padding: 5px 18px; border-radius: 2px;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .plan-name {
+      font-size: 10px; font-weight: 500;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--charcoal-light); margin-bottom: 20px;
+    }
+
+    .featured .plan-name { color: rgba(250,246,239,0.45); }
+
+    .plan-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 64px; font-weight: 600;
+      color: var(--charcoal); line-height: 1;
+    }
+
+    .featured .plan-price { color: var(--cream); }
+
+    .gold-price { color: var(--gold-dark) !important; }
+
+    .plan-period {
+      font-size: 13px; color: var(--charcoal-light);
+      margin-bottom: 32px; margin-top: 4px;
+    }
+
+    .featured .plan-period { color: rgba(250,246,239,0.4); }
+
+    .plan-features { list-style: none; margin-bottom: 36px; }
+
+    .plan-features li {
+      font-size: 14px; font-weight: 300;
+      color: var(--charcoal-light);
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px;
+      letter-spacing: 0.01em;
+    }
+
+    .featured .plan-features li {
+      color: rgba(250,246,239,0.65);
+      border-bottom-color: rgba(250,246,239,0.08);
+    }
+
+    .check {
+      width: 18px; height: 18px; border-radius: 2px;
+      background: var(--sand);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 10px;
+      color: var(--gold-dark); font-weight: 700;
+      border: 1px solid var(--border);
+    }
+
+    .featured .check {
+      background: rgba(196,168,98,0.2);
+      border-color: rgba(196,168,98,0.3);
+      color: var(--gold-light);
+    }
+
+    .plan-btn {
+      width: 100%; padding: 14px;
+      border-radius: 4px;
+      font-family: 'Jost', sans-serif;
+      font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: all 0.2s;
+      text-decoration: none; display: block; text-align: center;
+      border: 1px solid var(--charcoal);
+      background: transparent; color: var(--charcoal);
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+
+    .featured .plan-btn {
+      background: var(--gold);
+      color: var(--cream);
+      border-color: var(--gold);
+    }
+
+    .plan-btn:hover { opacity: 0.8; }
+
+    /* ── INSTALL CTA ── */
+    .install-cta {
+      background: var(--charcoal);
+      padding: 120px 40px;
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+
+    .install-cta::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 50% 60% at 50% 0%, rgba(196,168,98,0.1) 0%, transparent 60%);
+    }
+
+    /* Decorative diamond */
+    .cta-diamond {
+      width: 48px; height: 48px;
+      border: 1px solid rgba(196,168,98,0.3);
+      transform: rotate(45deg);
+      margin: 0 auto 40px;
+      position: relative; z-index: 1;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .cta-diamond::after {
+      content: '✦';
+      transform: rotate(-45deg);
+      font-size: 16px;
+      color: var(--gold);
+      display: block;
+    }
+
+    .install-cta h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(40px, 5vw, 72px);
+      font-weight: 300; color: var(--cream);
+      line-height: 1.05; margin-bottom: 20px;
+      position: relative; z-index: 1;
+    }
+
+    .install-cta h2 em {
+      font-style: italic; font-weight: 600;
+      color: var(--gold-light);
+    }
+
+    .install-cta p {
+      font-size: 16px; font-weight: 300;
+      color: rgba(250,246,239,0.45);
+      margin-bottom: 52px;
+      position: relative; z-index: 1;
+      letter-spacing: 0.02em;
+    }
+
+    .install-input-wrap {
+      display: flex;
+      background: rgba(250,246,239,0.06);
+      border: 1px solid rgba(196,168,98,0.25);
+      border-radius: 4px;
+      padding: 6px 6px 6px 28px;
+      max-width: 520px; margin: 0 auto;
+      position: relative; z-index: 1;
+    }
+
+    .install-input-wrap input {
+      flex: 1; border: none; outline: none;
+      background: transparent;
+      font-family: 'Jost', sans-serif;
+      font-size: 14px; color: var(--cream);
+      min-width: 0; letter-spacing: 0.02em;
+    }
+
+    .install-input-wrap input::placeholder { color: rgba(250,246,239,0.25); }
+
+    .install-input-btn {
+      padding: 13px 28px;
+      background: var(--gold); color: var(--charcoal);
+      border: none; border-radius: 3px;
+      font-family: 'Jost', sans-serif;
+      font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+      transition: background 0.2s;
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+
+    .install-input-btn:hover { background: var(--gold-light); }
+
+    .install-note {
+      margin-top: 20px; font-size: 12px;
+      color: rgba(250,246,239,0.25);
+      position: relative; z-index: 1;
+      letter-spacing: 0.05em;
+    }
+
+    /* Decorative bottom line */
+    .cta-bottom-ornament {
+      position: relative; z-index: 1;
+      margin-top: 64px;
+      display: flex; align-items: center; justify-content: center; gap: 16px;
+    }
+
+    .ornament-line { width: 80px; height: 1px; background: rgba(196,168,98,0.2); }
+    .ornament-star { color: rgba(196,168,98,0.4); font-size: 12px; }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 36px 56px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--charcoal-light);
+      background: var(--sand-light);
+      letter-spacing: 0.05em;
+    }
+
+    .footer-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px; font-weight: 700; color: var(--charcoal);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .footer-gold { color: var(--gold); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-left > * { animation: fadeUp 0.7s ease both; }
+    .hero-left > *:nth-child(1) { animation-delay: 0.1s; }
+    .hero-left > *:nth-child(2) { animation-delay: 0.2s; }
+    .hero-left > *:nth-child(3) { animation-delay: 0.3s; }
+    .hero-left > *:nth-child(4) { animation-delay: 0.4s; }
+    .hero-left > *:nth-child(5) { animation-delay: 0.5s; }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-right { display: none; }
+      .hero-left { padding: 60px 24px; }
+      nav { padding: 16px 24px; }
+      .nav-right .nav-link { display: none; }
+      .proof-bar { gap: 20px; padding: 20px 24px; flex-wrap: wrap; }
+      .hiw-grid { grid-template-columns: 1fr; border-radius: 0; }
+      .features-layout { grid-template-columns: 1fr; }
+      .features-visual { display: none; }
+      .pricing-grid { grid-template-columns: 1fr; }
+      .section { padding: 80px 24px; }
+      footer { flex-direction: column; gap: 16px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="#">
+    <div class="nav-logo-wrap">
+      <img src="https://i.imgur.com/cTgH3PX.jpeg" alt="Pet Try-On" style="width:40px;height:40px;object-fit:cover;border-radius:10px;" />
+    </div>
+    <span class="nav-name">Pet Try-On</span>
+  </a>
+  <div class="nav-right">
+    <a class="nav-link" href="#how-it-works">How it works</a>
+    <a class="nav-link" href="#features">Features</a>
+    <a class="nav-link" href="#pricing">Pricing</a>
+    <a class="nav-install" href="#install">Install Free</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">
+      <div class="eyebrow-line"></div>
+      <span class="eyebrow-text">Shopify App · Free to Install</span>
+    </div>
+
+    <h1>Your product.<br>Their <span class="accent">pet.</span><br>Perfectly fitted.</h1>
+
+    <p class="hero-desc">
+      An AI-powered virtual try-on widget that lives on your product pages. Customers upload a photo of their pet — our AI places your exact product on them in seconds.
+    </p>
+
+    <div class="hero-cta-group">
+      <a class="btn-primary" href="#install">Install on Shopify →</a>
+      <a class="btn-secondary" href="#how-it-works">See how it works</a>
+    </div>
+
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">~30s</div>
+        <div class="stat-label">Generation time</div>
+      </div>
+      <div>
+        <div class="stat-num">Free</div>
+        <div class="stat-label">To get started</div>
+      </div>
+      <div>
+        <div class="stat-num">1-click</div>
+        <div class="stat-label">Any Shopify theme</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="before-after">
+      <div class="ba-label">Before & After</div>
+      <div class="ba-wrapper">
+        <div class="ba-cards">
+          <div class="ba-card">
+            <div class="ba-card-img before-bg">🐱</div>
+            <div class="ba-tag">
+              <div class="ba-tag-dot" style="background:var(--charcoal-light)"></div>
+              Pet photo
+            </div>
+          </div>
+          <div class="ba-card">
+            <div class="ba-card-img after-bg">😺</div>
+            <div class="ba-tag">
+              <div class="ba-tag-dot" style="background:var(--gold)"></div>
+              Product fitted ✓
+            </div>
+          </div>
+        </div>
+        <div class="arrow-divider">→</div>
+      </div>
+      <div class="widget-preview">
+        <div class="widget-preview-label">Virtual Try-On Widget</div>
+        <div class="widget-preview-row">
+          <div class="widget-upload-zone">📸 Upload pet photo</div>
+          <div class="widget-gen-btn">Generate →</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROOF BAR -->
+<div class="proof-bar">
+  <span class="proof-text">Works with</span>
+  <div class="proof-divider"></div>
+  <span class="proof-item">Cats & Dogs</span>
+  <div class="proof-divider"></div>
+  <span class="proof-item">All Breeds</span>
+  <div class="proof-divider"></div>
+  <span class="proof-item">All Fur Types</span>
+  <div class="proof-divider"></div>
+  <span class="proof-gold">✦</span>
+  <span class="proof-item">Any Shopify Theme</span>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how-it-works">
+  <div class="section-header">
+    <div class="section-eyebrow">
+      <div class="eyebrow-line-s"></div>
+      <span class="eyebrow-text-s">How it works</span>
+    </div>
+    <h2 class="section-title">Three steps to a <em>perfect</em> try-on</h2>
+    <p class="section-sub">Your customers do the uploading. Our AI does the rest — in about 30 seconds.</p>
+  </div>
+  <div class="hiw-grid">
+    <div class="hiw-step">
+      <div class="hiw-step-accent"></div>
+      <span class="hiw-num">01</span>
+      <div class="hiw-icon">🛍️</div>
+      <div class="hiw-title">You install the app</div>
+      <p class="hiw-desc">One click from the Shopify App Store. The widget automatically appears on your product pages — no code editing required.</p>
+    </div>
+    <div class="hiw-step">
+      <div class="hiw-step-accent"></div>
+      <span class="hiw-num">02</span>
+      <div class="hiw-icon">📸</div>
+      <div class="hiw-title">Customer uploads a photo</div>
+      <p class="hiw-desc">They snap any photo of their pet and upload it directly on your product page. No app download, no account needed.</p>
+    </div>
+    <div class="hiw-step">
+      <div class="hiw-step-accent"></div>
+      <span class="hiw-num">03</span>
+      <div class="hiw-icon">✨</div>
+      <div class="hiw-title">AI generates the result</div>
+      <p class="hiw-desc">Our AI places your exact product on their pet — scaled, rotated, and blended naturally. They download, share, and buy with confidence.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" id="features" style="padding-top: 0;">
+  <div class="section-header">
+    <div class="section-eyebrow">
+      <div class="eyebrow-line-s"></div>
+      <span class="eyebrow-text-s">Features</span>
+    </div>
+    <h2 class="section-title">Built for <em>precision.</em><br>Designed for conversion.</h2>
+  </div>
+  <div class="features-layout">
+    <div class="features-list">
+      <div class="feature-item">
+        <span class="feature-num">01</span>
+        <div>
+          <div class="feature-title">Exact product rendering</div>
+          <p class="feature-desc">The AI uses your actual product image — same colors, shapes, and proportions. No approximations, no reinterpretations.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-num">02</span>
+        <div>
+          <div class="feature-title">Smart neck detection</div>
+          <p class="feature-desc">Works across cats, dogs, kittens, puppies, long-haired breeds, and more. The AI detects skeletal landmarks, not just fur edges.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-num">03</span>
+        <div>
+          <div class="feature-title">Collar removal</div>
+          <p class="feature-desc">If the pet is already wearing a collar or harness, the AI removes it and restores the fur naturally before placing your product.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-num">04</span>
+        <div>
+          <div class="feature-title">Download & share</div>
+          <p class="feature-desc">Customers can download their try-on or share the product page — turning every generation into organic social content for your brand.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-num">05</span>
+        <div>
+          <div class="feature-title">Per-product activation</div>
+          <p class="feature-desc">Control which products show the widget. Set a product image URL per product — takes 30 seconds to activate.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-num">06</span>
+        <div>
+          <div class="feature-title">One-click install</div>
+          <p class="feature-desc">Works on any Shopify theme including Dawn, Debut, and custom themes. No developer needed — the widget injects automatically.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="features-visual">
+      <div class="visual-label">Widget Preview</div>
+      <div class="visual-mock">
+        <div class="mock-header">
+          <div class="mock-dot" style="background:#e8a87c"></div>
+          <div class="mock-dot" style="background:#c4a862"></div>
+          <div class="mock-dot" style="background:#7a9e7e"></div>
+          <div class="mock-bar"></div>
+        </div>
+        <div class="mock-img">🐶</div>
+        <div class="mock-widget-label">✦ Virtual Try-On</div>
+        <div class="mock-title">See it on your pet</div>
+        <div class="mock-desc">Upload a photo and we'll show you how this product looks on your furry friend.</div>
+        <div class="mock-upload">📸 Upload your pet's photo</div>
+        <div class="mock-btn">Generate Try-On</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing-section" id="pricing">
+  <div style="max-width: 1160px; margin: 0 auto;">
+    <div class="section-header" style="margin-bottom: 56px;">
+      <div class="section-eyebrow">
+        <div class="eyebrow-line-s"></div>
+        <span class="eyebrow-text-s">Pricing</span>
+      </div>
+      <h2 class="section-title">Start free. <em>Scale</em> when ready.</h2>
+      <p class="section-sub">No credit card required. Upgrade only when your store grows.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="plan-name">Free</div>
+        <div class="plan-price">$0</div>
+        <div class="plan-period">forever</div>
+        <ul class="plan-features">
+          <li><div class="check">✓</div>50 try-ons per month</li>
+          <li><div class="check">✓</div>All pet types</li>
+          <li><div class="check">✓</div>Download & share</li>
+          <li><div class="check">✓</div>One-click install</li>
+        </ul>
+        <a class="plan-btn" href="#install">Get started free</a>
+      </div>
+      <div class="pricing-card featured">
+        <div class="featured-badge">Most Popular</div>
+        <div class="plan-name">Starter</div>
+        <div class="plan-price gold-price">$19</div>
+        <div class="plan-period">per month</div>
+        <ul class="plan-features">
+          <li><div class="check">✓</div>500 try-ons per month</li>
+          <li><div class="check">✓</div>All pet types</li>
+          <li><div class="check">✓</div>Download & share</li>
+          <li><div class="check">✓</div>Priority generation</li>
+        </ul>
+        <a class="plan-btn" href="#install">Start free trial</a>
+      </div>
+      <div class="pricing-card">
+        <div class="plan-name">Growth</div>
+        <div class="plan-price">$49</div>
+        <div class="plan-period">per month</div>
+        <ul class="plan-features">
+          <li><div class="check">✓</div>2,000 try-ons per month</li>
+          <li><div class="check">✓</div>All pet types</li>
+          <li><div class="check">✓</div>Download & share</li>
+          <li><div class="check">✓</div>Analytics dashboard</li>
+        </ul>
+        <a class="plan-btn" href="#install">Get started</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSTALL CTA -->
+<section class="install-cta" id="install">
+  <div class="cta-diamond"></div>
+  <h2>Ready to boost<br><em>conversions?</em></h2>
+  <p>Install Pet Try-On on your Shopify store in under 2 minutes.<br>Free forever up to 50 try-ons per month.</p>
+  <div class="install-input-wrap">
+    <input type="text" id="cta-input" placeholder="your-store.myshopify.com" />
+    <button class="install-input-btn" onclick="installApp()">Install Free</button>
+  </div>
+  <div class="install-note">No credit card required · Works on any Shopify theme</div>
+  <div class="cta-bottom-ornament">
+    <div class="ornament-line"></div>
+    <span class="ornament-star">✦</span>
+    <div class="ornament-line"></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">Pet Try-On <span class="footer-gold">✦</span></div>
+  <div>Built for Shopify pet merchants</div>
+  <div>© 2026 Pet Try-On</div>
+</footer>
+
+<script>
+  function installApp() {
+    const raw = document.getElementById('cta-input').value.trim();
+    if (!raw) { alert('Please enter your Shopify store URL.'); return; }
+    let shop = raw.replace('https://', '').replace('http://', '').replace(/\/$/, '');
+    if (!shop.includes('.myshopify.com')) shop += '.myshopify.com';
+    window.location.href = 'https://pet-tryon-api-production.up.railway.app/auth?shop=' + encodeURIComponent(shop);
+  }
+  document.getElementById('cta-input').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') installApp();
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(el => {
+      if (el.isIntersecting) {
+        el.target.style.opacity = '1';
+        el.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.hiw-step, .feature-item, .pricing-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
